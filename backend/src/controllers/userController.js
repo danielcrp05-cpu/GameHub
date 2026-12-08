@@ -35,8 +35,26 @@ const getMe = async (req, res, next) => {
 
 const updateMe = async (req, res, next) => {
   try {
-    const { bio, avatar, libraryPublic } = req.body || {};
+    const { name, bio, avatar, libraryPublic } = req.body || {};
     const updates = {};
+
+    if (name !== undefined) {
+      if (typeof name !== "string") {
+        return res.status(400).json({
+          message: "O nome deve ser um texto.",
+        });
+      }
+
+      const value = name.trim();
+
+      if (value.length < 2 || value.length > 60) {
+        return res.status(400).json({
+          message: "O nome deve ter entre 2 e 60 caracteres.",
+        });
+      }
+
+      updates.name = value;
+    }
 
     if (bio !== undefined) {
       if (typeof bio !== "string") {

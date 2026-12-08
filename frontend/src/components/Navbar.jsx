@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Gamepad2, LogOut, Plus, LibraryBig, House, KeyRound, Compass } from "lucide-react";
+import Avatar from "./Avatar";
 
 export default function Navbar({ user, onLogout }) {
   const displayName = user?.name || user?.username || user?.email || "Jogador";
@@ -31,10 +32,15 @@ export default function Navbar({ user, onLogout }) {
           <Plus size={17}/>
           <span>Adicionar jogo</span>
         </Link>
-        <div className="gamehub-user" title={displayName}>
-          <span className="gamehub-user-avatar">{initial}</span>
+        <Link
+          to="/perfil"
+          className="gamehub-user"
+          title="Meu perfil"
+          style={{ textDecoration: "none", color: "inherit" }}
+        >
+          <Avatar user={user} size={36} />
           <span className="gamehub-user-name">{displayName}</span>
-        </div>
+        </Link>
         <NavLink
           to="/change-password"
           className={({ isActive }) =>

@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema(
       required: [true, "Nome é obrigatório."],
       trim: true,
       minlength: 2,
+      maxlength: [60, "O nome deve ter no máximo 60 caracteres."],
     },
     email: {
       type: String,
@@ -31,6 +32,11 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: [500, "A URL da foto é muito longa."],
       default: "",
+    },
+    avatarImage: {
+      type: Buffer,
+      select: false,
+      default: null,
     },
     // Quando false, só o próprio usuário enxerga a biblioteca de jogos.
     libraryPublic: {

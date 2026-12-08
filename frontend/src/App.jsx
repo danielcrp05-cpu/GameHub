@@ -9,6 +9,8 @@ import Register from "./pages/Register";
 import Games from "./pages/Games";
 import ChangePassword from "./pages/ChangePassword";
 import Explore from "./pages/Explore";
+import Profile from "./pages/Profile";
+import EditProfile from "./pages/EditProfile";
 
 function AppContent() {
   const navigate = useNavigate();
@@ -27,6 +29,20 @@ function AppContent() {
     setUser(data.user);
   };
 
+  const handleUserUpdate = (updatedUser) => {
+    const newUser = {
+      ...user,
+      ...updatedUser,
+    };
+
+    localStorage.setItem(
+      "user",
+    JSON.stringify(newUser)
+    );
+
+    setUser(newUser);
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -43,6 +59,24 @@ function AppContent() {
         <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
         <Route path="/explorar" element={<ProtectedRoute><Explore /></ProtectedRoute>} />
         <Route path="/games" element={<ProtectedRoute><Games /></ProtectedRoute>} />
+        <Route
+          path="/perfil"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/perfil/editar"
+          element={
+            <ProtectedRoute>
+              <EditProfile
+                onUserUpdate={handleUserUpdate}
+              />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/change-password"
           element={
