@@ -8,18 +8,27 @@ const {
   followUser,
   unfollowUser,
   searchUsers,
+  uploadAvatar,
+  getAvatar,
 } = require("../controllers/userController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
+const uploadMiddleware = require("../middlewares/uploadMiddleware");
 
 const router = express.Router();
 
+// Visualização pública da foto de perfil
+router.get("/:id/avatar", getAvatar);
+
+// Rotas protegidas por JWT
 router.use(authMiddleware);
 
-// /search e /me precisam ficar antes de /:id.
 router.get("/search", searchUsers);
 router.get("/me", getMe);
 router.put("/me", updateMe);
+
+// Upload da foto
+router.post("/me/avatar", uploadMiddleware, uploadAvatar);
 
 router.get("/:id", getProfile);
 router.get("/:id/games", getUserGames);

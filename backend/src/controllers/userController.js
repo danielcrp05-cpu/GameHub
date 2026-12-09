@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 const User = require("../models/User");
 const Game = require("../models/Game");
 
+const sharp = require("sharp");
+const crypto = require("crypto");
+
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -253,7 +256,105 @@ const searchUsers = async (req, res, next) => {
     next(error);
   }
 };
+const uploadAvatar = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Selecione uma imagem.",
+      });
+    }
 
+    let image;
+
+    try {
+      const processor = sharp(req.file.buffer, {
+        limitInputPixels: 25000000,
+      });
+
+      const metadata = await processor.metadata();
+
+      if (!["jpeg", "png", "webp"].includes(metadata.format)) {
+        throw new Error("Formato inválido.");
+      }
+
+      image = await processor
+        .rotate()
+        .resize(256, 256, {
+          fit: "cover",
+          position: "centre",
+        })
+        .webp({ quality: 85 })
+        .toBuffer();
+
+    } catch {
+      return res.status(400).json({
+        message: "A imagem enviada é inválida.",
+      });
+    }
+
+    const version = crypto.randomUUID();
+
+    const avatarUrl =
+      `/users/${req.user.id}/avatar?v=${version}`;
+
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      {
+        $set: {
+          avatarImage: image,
+          avatar: avatarUrl,
+        },
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select("name bio avatar libraryPublic");
+
+    if (!user) {
+      return notFound(res);
+    }
+
+    return res.json({
+      id: user._id,
+      name: user.name,
+      bio: user.bio,
+      avatar: user.avatar,
+      libraryPublic: user.libraryPublic !== false,
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAvatar = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidId(id)) {
+      return notFound(res);
+    }
+
+    const user = await User.findById(id)
+      .select("+avatarImage");
+
+    if (!user || !user.avatarImage) {
+      return res.status(404).json({
+        message: "Foto não encontrada.",
+      });
+    }
+
+    res.set("Content-Type", "image/webp");
+    res.set("X-Content-Type-Options", "nosniff");
+    res.set("Cache-Control", "no-cache");
+
+    return res.send(user.avatarImage);
+
+  } catch (error) {
+    next(error);
+  }
+};
 module.exports = {
   getMe,
   updateMe,
@@ -262,4 +363,6 @@ module.exports = {
   followUser,
   unfollowUser,
   searchUsers,
+  uploadAvatar,
+  getAvatar,
 };

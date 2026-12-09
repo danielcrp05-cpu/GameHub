@@ -21,7 +21,12 @@ const register = async (req, res, next) => {
 
     res.status(201).json({
       message: "Usuário criado com sucesso.",
-      user: { id: user._id, name: user.name, email: user.email },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar || "",
+      },
     });
   } catch (error) {
     next(error);
@@ -51,7 +56,12 @@ const login = async (req, res, next) => {
     res.json({
       message: "Login realizado com sucesso.",
       token,
-      user: { id: user._id, name: user.name, email: user.email },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar || "",
+      },
     });
   } catch (error) {
     next(error);

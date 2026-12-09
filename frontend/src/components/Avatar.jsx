@@ -1,11 +1,28 @@
 import React, { useState } from "react";
+import api from "../services/api";
 
-export default function Avatar({ user, size = 40 }) {
+export default function Avatar({
+  user,
+  size = 40,
+  preview = null,
+}) {
   const [failedUrl, setFailedUrl] = useState(null);
 
   const name = user?.name || "Jogador";
-  const initial = name.trim().charAt(0).toUpperCase() || "J";
+  const initial =
+    name.trim().charAt(0).toUpperCase() || "J";
+
   const avatar = user?.avatar;
+
+  const apiUrl = api.defaults.baseURL.replace(/\/+$/, "");
+
+  const imageUrl =
+    preview ||
+    (avatar
+      ? avatar.startsWith("/")
+        ? `${apiUrl}${avatar}`
+        : avatar
+      : null);
 
   return (
     <span
@@ -22,11 +39,11 @@ export default function Avatar({ user, size = 40 }) {
         fontSize: size * 0.4,
       }}
     >
-      {avatar && failedUrl !== avatar ? (
+      {imageUrl && failedUrl !== imageUrl ? (
         <img
-          src={avatar}
+          src={imageUrl}
           alt={`Foto de ${name}`}
-          onError={() => setFailedUrl(avatar)}
+          onError={() => setFailedUrl(imageUrl)}
           style={{
             width: "100%",
             height: "100%",

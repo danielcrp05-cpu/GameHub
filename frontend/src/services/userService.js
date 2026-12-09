@@ -25,3 +25,13 @@ export const unfollowUser = (id) =>
 // Resposta: [{ _id, name, avatar }]
 export const searchUsers = (q) =>
   api.get("/users/search", { params: { q } }).then((response) => response.data);
+
+export const uploadAvatar = (file) => {
+  const formData = new FormData();
+
+  formData.append("avatar", file);
+
+  return api
+    .post("/users/me/avatar", formData)
+    .then((response) => response.data);
+};
