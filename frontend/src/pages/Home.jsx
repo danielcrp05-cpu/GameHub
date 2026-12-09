@@ -68,9 +68,6 @@ function Home() {
             <Link className="dashboard-button dashboard-button-primary" to="/explorar">
              Explorar catálogo <ArrowRight size={17} />
             </Link>
-            <Link className="dashboard-button dashboard-button-ghost" to="/games#formulario-jogo">
-              <Gamepad2 size={17} /> Adicionar jogo
-            </Link>
           </div>
         </div>
       </section>
@@ -129,7 +126,10 @@ function Home() {
                   <div className="dashboard-game-info">
                     <h3>{game.title || "Jogo sem título"}</h3>
                     <p>{genres.slice(0, 2).join(" · ") || game.platform || "Gênero não informado"}</p>
-                    {game.rating !== undefined && game.rating !== null && game.rating !== "" && <span className="dashboard-game-rating">★ {game.rating}/10</span>}
+                    {game.rating !== undefined && game.rating !== null && game.rating !== "" && 
+                      <span className="dashboard-game-rating">
+                        ★ {game.rating}/5
+                      </span>}
                   </div>
                 </Link>
               );
@@ -140,7 +140,6 @@ function Home() {
             <Gamepad2 size={34} />
             <h3>Sua próxima aventura começa aqui</h3>
             <p>Você ainda não cadastrou jogos. Adicione o primeiro para começar a montar sua coleção.</p>
-            <Link className="dashboard-button dashboard-button-primary" to="/games#formulario-jogo">Adicionar primeiro jogo <ArrowRight size={16} /></Link>
           </div>
         )}
       </section>

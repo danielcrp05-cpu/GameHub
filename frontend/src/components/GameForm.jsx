@@ -68,7 +68,7 @@ function GameForm({ game, onSubmit, onCancel }) {
     } catch (error) {
       setSearchError(
         error.response?.data?.message ||
-          "Não foi possível pesquisar jogos. Tente novamente."
+        "Não foi possível pesquisar jogos. Tente novamente."
       );
     } finally {
       setSearching(false);
@@ -85,6 +85,7 @@ function GameForm({ game, onSubmit, onCancel }) {
       image: selected.image || "",
       rawgId: selected.rawgId,
       rawgSlug: selected.rawgSlug || "",
+      rating: selected.rating ?? 0,
     }));
 
     setResults([]);
@@ -235,13 +236,13 @@ function GameForm({ game, onSubmit, onCancel }) {
           onChange={handleChange}
         />
 
-        <label htmlFor="game-rating">Minha nota (0 a 10)</label>
+        <label htmlFor="game-rating">Minha nota (0 a 5)</label>
         <input
           id="game-rating"
           name="rating"
           type="number"
           min="0"
-          max="10"
+          max="5"
           step="0.1"
           value={form.rating}
           onChange={handleChange}

@@ -30,7 +30,7 @@ const gameSchema = new mongoose.Schema(
     rating: {
       type: Number,
       min: 0,
-      max: 10,
+      max: 5,
       default: 0,
     },
     status: {
@@ -43,7 +43,7 @@ const gameSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
-    
+
     rawgId: {
       type: Number,
       default: null,
@@ -61,6 +61,16 @@ const gameSchema = new mongoose.Schema(
     },
   },
   { timestamps: true }
+);
+
+gameSchema.index(
+  { owner: 1, rawgId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      rawgId: { $type: "number" },
+    },
+  }
 );
 
 module.exports = mongoose.model("Game", gameSchema);

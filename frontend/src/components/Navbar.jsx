@@ -28,8 +28,11 @@ export default function Navbar({ user, onLogout }) {
       </nav>
 
       <div className="gamehub-nav-actions">
-        <Link to="/games#formulario-jogo" className="gamehub-add-button">
-          <Plus size={17}/>
+        <Link
+          to="/adicionar-jogo"
+          className="gamehub-add-button"
+        >
+          <Plus size={17} />
           <span>Adicionar jogo</span>
         </Link>
         <Link

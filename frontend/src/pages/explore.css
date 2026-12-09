@@ -1,0 +1,66 @@
+.explore-save-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 8px;
+
+  background: linear-gradient(
+    135deg,
+    #00d9ef,
+    #76e6f5
+  );
+
+  color: #07131c;
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.explore-save-button:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 18px #00d9ef33;
+}
+
+.explore-save-button.is-saved {
+  background: #10b98115;
+  color: #6ee7b7;
+  border: 1px solid #10b98144;
+  cursor: default;
+}
+
+.explore-save-button:disabled:not(.is-saved) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.explore-save-error {
+  display: block;
+  color: #fca5a5;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.explore-spinner {
+  animation: explore-spin 0.8s linear infinite;
+}
+
+@keyframes explore-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -2,13 +2,42 @@ const Game = require("../models/Game");
 
 const createGame = async (req, res, next) => {
   try {
+    const {
+      title,
+      description,
+      genre,
+      platform,
+      releaseYear,
+      rating,
+      status,
+      image,
+      rawgId,
+      rawgSlug,
+    } = req.body;
+
     const game = await Game.create({
-      ...req.body,
+      title,
+      description,
+      genre,
+      platform,
+      releaseYear,
+      rating,
+      status,
+      image,
+      rawgId,
+      rawgSlug,
       owner: req.user.id,
     });
 
     res.status(201).json(game);
+
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "Este jogo já está na sua biblioteca.",
+      });
+    }
+
     next(error);
   }
 };

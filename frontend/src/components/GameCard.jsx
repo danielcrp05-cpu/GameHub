@@ -39,7 +39,7 @@ function GameCard({ game, onEdit, onDelete }) {
 
         {game.rating !== undefined && game.rating !== null && game.rating !== "" && (
           <span className="game-score">
-            ★ {game.rating}/10
+            ★ {game.rating}/5
           </span>
         )}
 

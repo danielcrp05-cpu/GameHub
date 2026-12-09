@@ -11,6 +11,7 @@ import ChangePassword from "./pages/ChangePassword";
 import Explore from "./pages/Explore";
 import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
+import AddGame from "./pages/AddGame";
 
 function AppContent() {
   const navigate = useNavigate();
@@ -59,6 +60,14 @@ function AppContent() {
         <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
         <Route path="/explorar" element={<ProtectedRoute><Explore /></ProtectedRoute>} />
         <Route path="/games" element={<ProtectedRoute><Games /></ProtectedRoute>} />
+        <Route
+          path="/adicionar-jogo"
+          element={
+            <ProtectedRoute>
+              <AddGame />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/perfil"
           element={

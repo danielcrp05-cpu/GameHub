@@ -30,25 +30,28 @@ function Games() {
   }, []);
 
   const handleSubmit = async (gameData) => {
-    try {
-      setError("");
+  if (!editingGame) return;
 
-      if (editingGame) {
-        await api.put(`/games/${editingGame._id}`, gameData);
-        setEditingGame(null);
-      } else {
-        await api.post("/games", gameData);
-      }
+  try {
+    setError("");
 
-      await loadGames();
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Não foi possível salvar o jogo. Verifique os dados e tente novamente."
-      );
-      throw err;
-    }
-  };
+    await api.put(
+      `/games/${editingGame._id}`,
+      gameData
+    );
+
+    setEditingGame(null);
+
+    await loadGames();
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+        "Não foi possível atualizar o jogo."
+    );
+
+    throw err;
+  }
+};
 
   const handleDelete = async (id) => {
     if (!window.confirm("Tem certeza de que deseja excluir este jogo?")) {
@@ -113,9 +116,6 @@ function Games() {
           </p>
         </div>
 
-        <a className="button-primary add-game-link" href="#formulario-jogo">
-          ＋ Adicionar jogo
-        </a>
       </header>
 
       {error && (
@@ -127,14 +127,19 @@ function Games() {
         </div>
       )}
 
-      <section className="form-section" id="formulario-jogo">
+    {editingGame && (
+      <section
+        className="form-section"
+        id="formulario-jogo"
+      >
         <GameForm
-          key={editingGame?._id || "new-game"}
+          key={editingGame._id}
           game={editingGame}
           onSubmit={handleSubmit}
           onCancel={() => setEditingGame(null)}
         />
       </section>
+    )}
 
       <section className="library-section" id="biblioteca">
         <div className="library-section-header">
@@ -181,7 +186,7 @@ function Games() {
             <p>
               {search
                 ? "Tente buscar por outro nome, gênero ou plataforma."
-                : "Adicione seu primeiro jogo pelo formulário acima e ele aparecerá aqui."}
+                : "Utilize o botão Adicionar jogo no menu superior para começar sua coleção."}  
             </p>
             {search && (
               <button
