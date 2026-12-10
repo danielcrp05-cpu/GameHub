@@ -42,27 +42,26 @@ const updateMe = async (req, res, next) => {
     const updates = {};
 
     if (name !== undefined) {
-      if (typeof name !== "string") {
+      if (
+        typeof name !== "string" ||
+        name.trim().length < 2 ||
+        name.trim().length > 100
+      ) {
         return res.status(400).json({
-          message: "O nome deve ser um texto.",
+          message: "O nome deve ter entre 2 e 100 caracteres.",
         });
       }
 
-      const value = name.trim();
-
-      if (value.length < 2 || value.length > 60) {
-        return res.status(400).json({
-          message: "O nome deve ter entre 2 e 60 caracteres.",
-        });
-      }
-
-      updates.name = value;
+      updates.name = name.trim();
     }
 
     if (bio !== undefined) {
-      if (typeof bio !== "string") {
-        return res.status(400).json({ message: "A bio deve ser um texto." });
+      if (typeof bio !== "string" || bio.trim().length > 200) {
+        return res.status(400).json({
+          message: "A bio deve ser um texto de até 200 caracteres.",
+        });
       }
+
       updates.bio = bio.trim();
     }
 
@@ -82,10 +81,11 @@ const updateMe = async (req, res, next) => {
 
     if (libraryPublic !== undefined) {
       if (typeof libraryPublic !== "boolean") {
-        return res
-          .status(400)
-          .json({ message: "libraryPublic deve ser verdadeiro ou falso." });
+        return res.status(400).json({
+          message: "libraryPublic deve ser verdadeiro ou falso.",
+        });
       }
+
       updates.libraryPublic = libraryPublic;
     }
 
@@ -241,6 +241,12 @@ const searchUsers = async (req, res, next) => {
 
     if (q.length < 2) {
       return res.json([]);
+    }
+
+    if (q.length > 100) {
+      return res.status(400).json({
+        message: "O termo de pesquisa é muito longo.",
+      });
     }
 
     const users = await User.find({

@@ -72,16 +72,17 @@ const getGameById = async (req, res, next) => {
 const updateGame = async (req, res, next) => {
   try {
     const allowedFields = [
-      "title",
-      "description",
-      "genre",
-      "platform",
-      "releaseYear",
-      "rating",
-      "status",
-      "rawgId",
-      "rawgSlug",
-    ];
+  "title",
+  "description",
+  "genre",
+  "platform",
+  "releaseYear",
+  "rating",
+  "status",
+  "image",
+  "rawgId",
+  "rawgSlug",
+];
 
     const updates = {};
 

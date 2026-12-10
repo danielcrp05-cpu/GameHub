@@ -3,21 +3,63 @@ const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
+const isValidEmail = (email) => {
+  return (
+    typeof email === "string" &&
+    email.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  );
+};
+
+const isValidPassword = (password, minLength = 6) => {
+  return (
+    typeof password === "string" &&
+    password.length >= minLength &&
+    Buffer.byteLength(password, "utf8") <= 72
+  );
+};
+
 const register = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body || {};
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: "Nome, email e senha são obrigatórios." });
+    if (
+      typeof name !== "string" ||
+      name.trim().length < 2 ||
+      name.trim().length > 100
+    ) {
+      return res.status(400).json({
+        message: "O nome deve ter entre 2 e 100 caracteres.",
+      });
     }
 
-    const existingUser = await User.findOne({ email });
+    if (!isValidEmail(email)) {
+      return res.status(400).json({
+        message: "Informe um email válido.",
+      });
+    }
+
+    if (!isValidPassword(password)) {
+      return res.status(400).json({
+        message: "A senha deve ter pelo menos 6 caracteres e no máximo 72 bytes.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
     if (existingUser) {
       return res.status(409).json({ message: "Email já cadastrado." });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashedPassword });
+    const user = await User.create({
+      name: name.trim(),
+      email: normalizedEmail,
+      password: hashedPassword,
+    });
 
     res.status(201).json({
       message: "Usuário criado com sucesso.",
@@ -29,15 +71,31 @@ const register = async (req, res, next) => {
       },
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "Email já cadastrado.",
+      });
+    }
+
     next(error);
   }
 };
 
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    const user = await User.findOne({ email });
+    if (!isValidEmail(email) || !isValidPassword(password, 1)) {
+      return res.status(400).json({
+        message: "Informe um email e uma senha válidos.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
     if (!user) {
       return res.status(401).json({ message: "Email ou senha inválidos." });
     }
@@ -84,9 +142,15 @@ const changePassword = async (req, res, next) => {
       });
     }
 
-    if (newPassword.length < 8) {
+    if (!isValidPassword(newPassword, 8)) {
       return res.status(400).json({
-        message: "A nova senha deve ter pelo menos 8 caracteres.",
+        message: "A nova senha deve ter pelo menos 8 caracteres e no máximo 72 bytes.",
+      });
+    }
+
+    if (!isValidPassword(currentPassword, 1)) {
+      return res.status(400).json({
+        message: "Senha atual inválida.",
       });
     }
 

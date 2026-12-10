@@ -10,19 +10,40 @@ const ratingRoutes = require("./routes/ratingRoutes");
 const userRoutes = require("./routes/userRoutes");
 const errorMiddleware = require("./middlewares/errorMiddleware");
 const authMiddleware = require("./middlewares/authMiddleware");
+const helmet = require("helmet");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+app.disable("x-powered-by");
 
 app.use(
-  cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"],
-    credentials: true
+  helmet({
+    crossOriginResourcePolicy: {
+      policy: "cross-origin",
+    },
   })
 );
 
-app.use(express.json());
+
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  "http://localhost:5173,http://localhost:5174"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (req, res) => {
   res.json({ message: "GameHub API funcionando." });

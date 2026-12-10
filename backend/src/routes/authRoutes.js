@@ -8,12 +8,23 @@ const {
 
 const authMiddleware = require("../middlewares/authMiddleware");
 
+const {
+  loginLimiter,
+  registerLimiter,
+  passwordLimiter,
+} = require("../middlewares/rateLimitMiddleware");
+
 const router = express.Router();
 
-router.post("/register", register);
-router.post("/login", login);
+router.post("/register", registerLimiter, register);
 
-// Apenas usuários autenticados podem alterar a senha.
-router.put("/change-password", authMiddleware, changePassword);
+router.post("/login", loginLimiter, login);
+
+router.put(
+  "/change-password",
+  authMiddleware,
+  passwordLimiter,
+  changePassword
+);
 
 module.exports = router;
