@@ -1,7 +1,13 @@
 const { fetchFromIGDB } = require("../services/igdbService");
 
 const searchIgdbGames = async (req, res, next) => {
-  const query = String(req.query.query || "").trim();
+  if (typeof req.query.query !== "string") {
+    return res.status(400).json({
+      message: "Termo de pesquisa inválido.",
+    });
+  }
+
+  const query = req.query.query.trim();
 
   if (query.length < 2) {
     return res.status(400).json({
@@ -12,6 +18,12 @@ const searchIgdbGames = async (req, res, next) => {
   if (query.length > 100) {
     return res.status(400).json({
       message: "A pesquisa deve ter no máximo 100 caracteres.",
+    });
+  }
+
+  if (/["\\;\u0000-\u001F\u007F]/u.test(query)) {
+    return res.status(400).json({
+      message: "A pesquisa contém caracteres não permitidos.",
     });
   }
 
@@ -31,8 +43,8 @@ const searchIgdbGames = async (req, res, next) => {
       rawgSlug: game.slug || "",
       title: game.name || "",
       // Ajuste na URL da imagem da IGDB (cover.url costuma vir sem o "https:" e em tamanho pequeno, trocamos para thumb/720p se necessário)
-      image: game.cover && game.cover.url 
-        ? `https:${game.cover.url.replace("t_thumb", "t_720p")}` 
+      image: game.cover && game.cover.url
+        ? `https:${game.cover.url.replace("t_thumb", "t_720p")}`
         : "",
       releaseYear: game.first_release_date
         ? new Date(game.first_release_date * 1000).getFullYear()
@@ -70,8 +82,8 @@ const mapIgdbGame = (game) => ({
   rawgId: game.id,
   rawgSlug: game.slug || "",
   title: game.name || "",
-  image: game.cover && game.cover.url 
-    ? `https:${game.cover.url.replace("t_thumb", "t_720p")}` 
+  image: game.cover && game.cover.url
+    ? `https:${game.cover.url.replace("t_thumb", "t_720p")}`
     : "",
   releaseYear: game.first_release_date
     ? new Date(game.first_release_date * 1000).getFullYear()

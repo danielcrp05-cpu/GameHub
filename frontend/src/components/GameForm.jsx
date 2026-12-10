@@ -85,7 +85,7 @@ function GameForm({ game, onSubmit, onCancel }) {
       image: selected.image || "",
       rawgId: selected.rawgId,
       rawgSlug: selected.rawgSlug || "",
-      rating: selected.rating ?? 0,
+      rating: game ? current.rating : (selected.rating ?? 0),
     }));
 
     setResults([]);
@@ -99,13 +99,19 @@ function GameForm({ game, onSubmit, onCancel }) {
 
     try {
       await onSubmit({
-        ...form,
         title: form.title.trim(),
-        genre: form.genre.trim(),
         description: form.description.trim(),
+        genre: form.genre.trim(),
+        platform: form.platform,
         releaseYear:
-          form.releaseYear === "" ? undefined : Number(form.releaseYear),
+          form.releaseYear === "" || form.releaseYear == null
+            ? undefined
+            : Number(form.releaseYear),
         rating: Number(form.rating),
+        status: form.status,
+        image: form.image || "",
+        rawgId: form.rawgId ?? null,
+        rawgSlug: form.rawgSlug || "",
       });
     } finally {
       setSaving(false);
