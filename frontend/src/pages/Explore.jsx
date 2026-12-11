@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import api from "../services/api";
-import "./Explore.css";
+import "./explore.css";
 
 function ExploreCard({
   game,

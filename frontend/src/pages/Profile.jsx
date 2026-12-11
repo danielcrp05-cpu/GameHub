@@ -4,7 +4,7 @@ import { Pencil, Gamepad2, Users, UserPlus } from "lucide-react";
 
 import Avatar from "../components/Avatar";
 import { getMe, getProfile } from "../services/userService";
-import "./Profile.css";
+import "./profile.css";
 
 export default function Profile() {
   const [profile, setProfile] = useState(null);

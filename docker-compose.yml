@@ -5,6 +5,8 @@ services:
       - "5000:5000"
     env_file:
       - ./backend/.env
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/gamehub
     depends_on:
       - mongodb
 
