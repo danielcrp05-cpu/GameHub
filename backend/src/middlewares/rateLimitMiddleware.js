@@ -1,4 +1,8 @@
-const { rateLimit } = require("express-rate-limit");
+const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
+
+// Nas rotas autenticadas, o limite vale por usuário (id do token).
+// Se por algum motivo não houver usuário, cai para o IP.
+const byUser = (req) => String(req.user?.id || ipKeyGenerator(req.ip));
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -34,8 +38,34 @@ const passwordLimiter = rateLimit({
   },
 });
 
+// Busca e "Explorar" chamam a IGDB (cota de ~4 requisições por segundo por chave).
+const catalogLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  keyGenerator: byUser,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: "Muitas pesquisas em pouco tempo. Aguarde um minuto.",
+  },
+});
+
+// O processamento da foto (sharp) consome CPU.
+const avatarLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  keyGenerator: byUser,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: "Muitos envios de foto. Tente novamente em alguns minutos.",
+  },
+});
+
 module.exports = {
   loginLimiter,
   registerLimiter,
   passwordLimiter,
+  catalogLimiter,
+  avatarLimiter,
 };

@@ -13,6 +13,9 @@ const {
 const { searchIgdbGames, exploreIgdbGames } = require("../controllers/igdbController");
 const authMiddleware = require("../middlewares/authMiddleware");
 const validateGame = require("../middlewares/validateGame");
+const {
+  catalogLimiter,
+} = require("../middlewares/rateLimitMiddleware");
 const mongoose = require("mongoose");
 
 const router = express.Router();
@@ -29,14 +32,15 @@ router.param("id", (req, res, next, id) => {
 
 router.use(authMiddleware);
 
-router.get("/search", searchIgdbGames);
-router.get("/explore", exploreIgdbGames);
+// Estas rotas consultam a IGDB, que tem cota por chave: limitamos por usuário.
+router.get("/search", catalogLimiter, searchIgdbGames);
+router.get("/explore", catalogLimiter, exploreIgdbGames);
 
 router.post("/", validateGame, createGame);
 router.get("/", getGames);
 router.get("/:id", getGameById);
 router.put("/:id",validateGame, updateGame);
-router.patch("/:id", updateGame);
+router.patch("/:id", validateGame, updateGame);
 router.delete("/:id", deleteGame);
 
 module.exports = router;

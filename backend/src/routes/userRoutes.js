@@ -14,6 +14,7 @@ const {
 
 const authMiddleware = require("../middlewares/authMiddleware");
 const uploadMiddleware = require("../middlewares/uploadMiddleware");
+const { avatarLimiter } = require("../middlewares/rateLimitMiddleware");
 
 const router = express.Router();
 
@@ -28,7 +29,8 @@ router.get("/me", getMe);
 router.put("/me", updateMe);
 
 // Upload da foto
-router.post("/me/avatar", uploadMiddleware, uploadAvatar);
+// O limitador vem antes do multer para recusar sem receber o arquivo.
+router.post("/me/avatar", avatarLimiter, uploadMiddleware, uploadAvatar);
 
 router.get("/:id", getProfile);
 router.get("/:id/games", getUserGames);

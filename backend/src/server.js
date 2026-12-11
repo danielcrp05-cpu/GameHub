@@ -1,5 +1,16 @@
 require("dotenv").config();
 
+// Recusa subir com uma chave ausente, curta ou copiada do .env.example:
+// com uma chave conhecida, qualquer pessoa poderia forjar tokens de login.
+const jwtSecret = process.env.JWT_SECRET;
+
+if (!jwtSecret || jwtSecret.length < 32 || jwtSecret.startsWith("troque-")) {
+  console.error(
+    "JWT_SECRET ausente ou fraco. Defina no .env uma chave de pelo menos 32 caracteres."
+  );
+  process.exit(1);
+}
+
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
