@@ -71,13 +71,16 @@ GameHub/
 - `frontend/`: aplicação React com Vite, páginas, componentes reutilizáveis e integração com a API.
 - `docker-compose.yml`: configuração para execução opcional dos serviços com Docker.
 
-## Como executar localmente
+## Como executar
+
+> O repositório **não** inclui o arquivo `.env`, as chaves da Twitch nem o banco de dados. Cada pessoa configura os seus, seguindo os passos abaixo.
 
 ### Pré-requisitos
 
-- Node.js e npm instalados.
-- MongoDB local ou uma instância acessível.
-- Git, caso queira clonar o repositório.
+- [Git](https://git-scm.com/).
+- **Para rodar com Docker:** Docker Desktop aberto.
+- **Para rodar sem Docker:** Node.js 20 ou 22 e um MongoDB local ou acessível.
+- Uma conta na Twitch (gratuita) para obter as chaves do catálogo de jogos.
 
 ### 1. Clonar o repositório
 
@@ -86,71 +89,123 @@ git clone https://github.com/danielcrp05-cpu/GameHub.git
 cd GameHub
 ```
 
-### 2. Configurar e executar o backend
+### 2. Configurar o backend
 
-Abra um terminal na raiz do projeto e execute:
+Crie o arquivo `backend/.env` a partir do modelo:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+No Windows PowerShell:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Abra o `backend/.env` e preencha as variáveis:
+
+| Variável | Para que serve | Exemplo |
+|---|---|---|
+| `PORT` | Porta da API | `5000` |
+| `MONGO_URI` | Endereço do MongoDB | `mongodb://127.0.0.1:27017/gamehub` |
+| `JWT_SECRET` | Chave que assina os tokens de login (mínimo de 32 caracteres) | veja abaixo |
+| `CORS_ORIGINS` | Endereços do site autorizados a chamar a API, separados por vírgula | `http://localhost:5173,http://localhost:5174` |
+| `TWITCH_CLIENT_ID` | Chave do catálogo de jogos (IGDB) | veja o passo 3 |
+| `TWITCH_CLIENT_SECRET` | Segredo do catálogo de jogos (IGDB) | veja o passo 3 |
+
+O servidor **não inicia** com o `JWT_SECRET` ausente, curto ou igual ao do exemplo. Para gerar uma chave segura:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+O frontend usa `http://localhost:5000/api` como endereço da API. Se a API estiver em outro endereço, crie o arquivo `frontend/.env` com `VITE_API_URL=<endereço da API>`.
+
+### 3. Obter as chaves da Twitch (IGDB)
+
+A busca de jogos e a página Explorar consultam a IGDB, que exige uma chave da Twitch. Cada pessoa cria a sua gratuitamente:
+
+1. Acesse o [console de desenvolvedor da Twitch](https://dev.twitch.tv/console) com uma conta que tenha a verificação em duas etapas ativada.
+2. Clique em **Register Your Application**.
+3. Informe um nome, use `http://localhost` como URL de redirecionamento OAuth e escolha a categoria **Application Integration**.
+4. Abra **Manage** no aplicativo criado, copie o **Client ID** e gere um **Client Secret**.
+5. Coloque os dois valores no `backend/.env`.
+
+Sem as chaves, a aplicação abre normalmente, mas a busca de jogos e a página Explorar apresentam erro.
+
+### 4. Executar
+
+#### Opção A: com Docker
+
+Na raiz do projeto:
+
+```bash
+docker compose up --build
+```
+
+Esse comando sobe o MongoDB, a API e o frontend. Acesse **http://localhost:5173**.
+
+| Serviço | Endereço |
+|---|---|
+| Frontend | http://localhost:5173 |
+| API | http://localhost:5000 |
+| MongoDB (a partir do seu computador) | `localhost:27018` |
+
+Dentro do Docker, o `MONGO_URI` é substituído automaticamente pelo `docker-compose.yml`.
+
+#### Opção B: sem Docker
+
+Com o MongoDB rodando, abra um terminal na pasta do backend:
 
 ```bash
 cd backend
 npm install
-```
-
-Se existir o arquivo `.env.example`, copie-o para `.env`:
-
-```bash
-cp .env.example .env
-```
-
-No Windows PowerShell, também é possível utilizar:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Configure as variáveis de ambiente necessárias, incluindo a conexão com o MongoDB e uma chave JWT segura, conforme a configuração do backend.
-
-Inicie o servidor:
-
-```bash
 npm run dev
 ```
 
-### 3. Configurar e executar o frontend
+O backend está funcionando quando aparecer `MongoDB conectado.` e `Servidor rodando em http://localhost:5000`.
 
-Abra outro terminal:
+Em outro terminal, execute o frontend:
 
 ```bash
 cd frontend
 npm install
-```
-
-Se existir o arquivo `.env.example`, copie-o para `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Configure a URL da API conforme as variáveis utilizadas pelo projeto.
-
-Inicie o ambiente de desenvolvimento:
-
-```bash
 npm run dev
 ```
 
-O Vite exibirá no terminal o endereço local para acessar a aplicação, normalmente `http://localhost:5173`.
+Acesse **http://localhost:5173**.
 
-> **Importante:** o backend e o MongoDB precisam estar configurados e disponíveis para que as funcionalidades dependentes da API funcionem corretamente.
+Sobre o `MONGO_URI` no `backend/.env`:
 
-### 4. Gerar o build do frontend
+- MongoDB instalado no computador: `mongodb://127.0.0.1:27017/gamehub`.
+- Somente o MongoDB do Docker (`docker compose up mongodb -d`): `mongodb://127.0.0.1:27018/gamehub`.
 
-Na pasta `frontend`, execute:
+### 5. Primeiro acesso
+
+O banco de dados **não** faz parte do repositório: cada computador tem o seu. Quem clonar o projeto começa com o banco vazio e deve criar uma conta na tela de cadastro.
+
+### 6. Gerar o build do frontend
+
+Na pasta `frontend`:
 
 ```bash
 npm run build
 ```
 
-Esse comando verifica a compilação da aplicação para produção.
+Esse comando verifica se a aplicação compila para produção.
+
+### Problemas comuns
+
+| Mensagem ou sintoma | Causa e solução |
+|---|---|
+| `JWT_SECRET ausente ou fraco` | Defina no `backend/.env` uma chave de pelo menos 32 caracteres (comando no passo 2). |
+| `Cannot find module '...'` | As dependências estão desatualizadas. Rode `npm install` na pasta do backend (ou do frontend). |
+| `Erro ao conectar ao MongoDB` ou o backend fica parado sem mensagem | O MongoDB não está rodando ou a porta do `MONGO_URI` está errada (27017 para o Mongo instalado, 27018 para o do Docker). |
+| Busca de jogos ou Explorar com erro | As chaves da Twitch estão ausentes ou incorretas (passo 3). |
+| Erro do `sharp` ou do `bcrypt` ao iniciar | Versão do Node muito nova. Use o Node 20 ou 22 e rode `npm rebuild` na pasta do backend. |
+| `blocked by CORS policy` no console do navegador | Adicione o endereço do site em `CORS_ORIGINS` no `backend/.env` e reinicie o backend. |
+
 
 ## API REST
 
@@ -266,4 +321,4 @@ GitHub: https://github.com/danielcrp05-cpu/GameHub
 
 ---
 
-**GameHub — sua biblioteca de jogos em um só lugar.**
+**GameHub — sua biblioteca de jogos em um só lugar.**oteca de jogos em um só lugar.**
